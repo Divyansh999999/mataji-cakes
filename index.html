@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#150c09">
   <title>Mataji Cakes — Celebration Cakes &amp; Truffles</title>
-  <meta name="description" content="Discover chocolate truffle, red velvet and strawberry vanilla cakes. Personalise a cake and request bakery pickup at Mataji Cakes.">
+  <meta name="description" content="Discover chocolate truffle, red velvet and strawberry vanilla cakes. Personalise a cake and save a celebration plan at Mataji Cakes.">
   <link rel="icon" type="image/svg+xml" sizes="any" href="mark.svg#icon">
   <link rel="preload" as="image" href="media/truffle.webp" fetchpriority="high">
   <link rel="preload" href="fonts/sans.ttf" as="font" type="font/ttf" crossorigin>
@@ -17,7 +17,7 @@
   <script defer src="vendor/ScrollTrigger.min.js"></script>
   <script type="module" src="app.js"></script>
 </head>
-<body class="store">
+<body class="store" data-planning>
   <canvas id="atelier" aria-hidden="true"></canvas>
   <div class="pointer" aria-hidden="true"><span></span></div>
   <div class="pointer-dot" aria-hidden="true"></div>
@@ -102,7 +102,9 @@
         <h2>Our <em>Cakes</em></h2>
         <div id="filters" role="group" aria-label="Filter by occasion"></div>
       </div>
-      <p class="quote-note">Sample prices in INR. The bakery confirms your quote and availability.</p>
+      <div class="finder-row"><button class="finder-link" data-action="finder">Find my cake <span data-icon="right"></span></button>
+        <span>Choose by occasion, guest count and serving size.</span></div>
+      <p class="quote-note">Sample prices in INR. Confirm prices and availability with the bakery.</p>
       <div class="cards" aria-live="polite"></div>
       <button class="text-link" data-action="gallery">View the gallery <span data-icon="right"></span></button>
     </section>
@@ -118,6 +120,8 @@
     <section id="help" class="faq wrap">
       <h2>Ordering <em>guide</em></h2>
       <div>
+        <details><summary>What size cake do I need?</summary><p>Allow roughly 8 generous or 12 small slices per kilogram. Try the <button class="inline" data-action="finder">cake finder</button> for a suggested size.</p></details>
+        <details><summary>Can I request an eggless cake?</summary><p>Add your requirements to the design notes. Ask the bakery to confirm ingredients and cross-contact risks before ordering. No dietary requests are guaranteed.</p></details>
         <details><summary>How do I order a cake?</summary><p>Choose a cake, weight and message. At checkout, request a date. Prices and dates are provisional until confirmed with the bakery. No online payment is taken.</p></details>
         <details><summary>Do you offer delivery?</summary><p>Delivery areas, fees and times are awaiting confirmation. The checkout accepts pickup requests. You can ask about delivery in a <button class="inline" data-action="enquire">custom enquiry</button>.</p></details>
         <details><summary>How much notice do you need?</summary><p>The request calendar starts one day ahead for signature cakes and seven days ahead for Ivory Rose. Ask the bakery to confirm availability before making plans.</p></details>

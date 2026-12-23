@@ -1,4 +1,33 @@
 /* The stage, store and finale share a single light field. */
+.finder-row,.finder-link,.message-tools{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.finder-row{margin:24px 0 14px;font-size:15px;color:#eadacc}
+.finder-link{color:var(--gold);padding:10px 18px;border:1px solid #d8b78480;border-radius:32px;font-weight:600}
+.finder-link:hover{color:var(--ink);background:var(--gold)}
+.finder-link svg{width:20px}
+.finder-grid{display:grid;grid-template-columns:1fr 1.6fr;gap:12px}
+.finder-grid label{min-width:0;margin-bottom:0}
+.finder-grid+label{margin-top:12px}
+#finder :is(input,select){display:block;margin-top:6px;height:49px}
+.suggestion{width:100%;text-align:left;line-height:1.48}
+.suggestion>span:nth-child(2){flex:1}
+.suggestion small,.message-tools small{color:#755d50}
+.suggestion:hover{color:#874d27}
+#matches{margin:14px 0 22px}
+.message-tools{gap:8px;margin:10px 0}
+.message-tools button{padding:7px 11px;border:1px solid var(--border);border-radius:30px;font-size:13px}
+.message-tools button:hover{background:#f0dfca}
+.message-tools small{margin-left:auto}
+.inscription{background:#392219;color:#d8b784;border-radius:10px;margin-top:12px;text-align:center;padding:12px}
+.inscription small{font-size:10px;text-transform:uppercase;letter-spacing:.18em}
+.store dialog .inscription em{display:block;color:#f7eddf;font:italic 32px/1.15 var(--serif);overflow-wrap:anywhere}
+.copy-status{margin-top:12px;text-align:center;font-size:14px;color:#754123}
+.copy-status textarea{width:100%;font:inherit}
+@media(max-width:540px){
+  .finder-row{gap:8px;font-size:14px}
+  .store .suggestion{gap:10px;font-size:14px}
+  .store .suggestion .photo{width:60px;height:66px}
+  .message-tools button{padding-inline:7px}
+}
 :root{--ink:#160e0b;--ivory:#f7eddf;--gold:#d8b784;--copper:#b77b48;--chocolate:#392219}
 html{scroll-behavior:auto}
 html.lenis,html.lenis body{height:auto}

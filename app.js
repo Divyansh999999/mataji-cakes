@@ -5,6 +5,7 @@ const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const dialog = $('dialog');
 const panel = $('#panel');
+const planning = document.body.hasAttribute('data-planning');
 const asset = 'media/';
 const icons = {
   search: '<circle cx="10.5" cy="10.5" r="7.7"/><path d="m16.2 16.2 5 5"/>',
@@ -65,6 +66,8 @@ function showFeature(index) {
       <button class="primary" data-cursor="Order" data-open="${cake.id}"><span class="roll"><span>Order Now</span></span> ${icon('right')}</button>
       <a href="#cakes" class="text-link" data-filter="All cakes">View collection</a>
     </div>`;
+  if (planning) $('#feature .roll span').textContent = 'Choose cake';
+  if (planning) $('#feature .primary').dataset.cursor = 'View';
   const touch = $('.cake-touch');
   touch.dataset.open = cake.id;
   touch.dataset.cursor = 'Drag';
@@ -152,11 +155,72 @@ function changeQuantity(button, qty) {
   group.querySelector('[data-step="1"]').disabled = qty >= 10;
   if (button.disabled) group.querySelector('button:enabled').focus({preventScroll:true});
 }
-function configure(id, editing) {
+let preference = {occasion:'Any occasion', guests:8, portions:8};
+function finder() {
+  showPanel('Find my cake', `<p>How many people are celebrating?</p>
+    <form id="finder">
+    <div class="finder-grid"><label>Guests<input name="guests" type="number" inputmode="numeric" required min="1" max="500" value="${preference.guests}"></label>
+    <label>Occasion<select name="occasion">${['Any occasion',...occasions].map(tag=>'<option>'+tag+'</option>').join('')}</select></label></div>
+    <label>Slice size<select name="portions"><option value="8">Generous · 8 per kg</option><option value="12">Small · 12 per kg</option></select></label>
+    <p class="muted">Serving counts are estimates. Actual portions vary.</p>
+    </form><div id="matches" aria-live="polite"></div>
+    <button class="inline" data-action="enquire">Plan a custom cake instead</button>`, 'finder');
+  const form = $('#finder');
+  const f = form.elements;
+  f.occasion.value = preference.occasion;
+  f.portions.value = preference.portions;
+  function match() {
+    const guests = f.guests.valueAsNumber;
+    if (!f.guests.validity.valid) {
+      $('#matches').textContent = 'Enter a whole number from 1 to 500.';
+      return;
+    }
+    const portions = Number(f.portions.value);
+    preference = {guests,portions,occasion:f.occasion.value};
+    const options = [];
+    for (const cake of cakes) {
+      if (preference.occasion !== 'Any occasion' && !cake.tags.includes(preference.occasion)) continue;
+      const weights = sizes(cake.id);
+      const qty = Math.ceil(guests/(weights.at(-1)*portions));
+      if (qty > 10) continue;
+      const kg = weights.find(w=>w*portions*qty >= guests);
+      options.push({cake,kg,qty});
+    }
+    options.sort((a,b)=>a.kg*a.qty-b.kg*b.qty);
+    $('#matches').innerHTML = options.map(({cake,kg,qty})=>
+      `<button class="line row suggestion" data-pick="${cake.id}" data-weight="${kg}" data-count="${qty}">
+      ${photo(cake)}<span><strong>${cake.name}</strong><br>${qty} × ${weight(kg)} · ~${kg*qty*portions} slices<br>
+      <small>Sample total ${money(qty*unitPrice(cake.id,kg))}</small></span>${icon('right')}</button>`).join('') ||
+      '<p>For this many guests, try a custom cake.</p>';
+  }
+  form.oninput = match;
+  form.onsubmit = event=>event.preventDefault();
+  match();
+}
+function inscription(input) {
+  input.insertAdjacentHTML('afterend',`<div class="inscription" hidden><small>Message preview</small><em dir="auto"></em></div>
+    <div class="message-tools"><button type="button">Happy Birthday</button><button type="button">With love</button><small></small></div>`);
+  const preview = input.nextElementSibling, tools = preview.nextElementSibling;
+  function render() {
+    preview.hidden = !input.value.trim();
+    preview.querySelector('em').textContent = input.value;
+    tools.querySelector('small').textContent = input.value.length+'/40';
+    tools.querySelectorAll('button').forEach(b=>b.hidden=!!input.value);
+  }
+  tools.onclick = e=>{
+    if (!e.target.matches('button')) return;
+    input.value = e.target.textContent+' ';
+    input.focus();
+    render();
+  };
+  input.addEventListener('input',render);
+  render();
+}
+function configure(id, editing, suggestion) {
   const cake = findCake(id);
-  const item = bag[editing] || {kg:sizes(id)[0], qty:1, message:''};
+  const item = bag[editing] || suggestion || {kg:sizes(id)[0], qty:1, message:''};
   let qty = item.qty;
-  const back = ['saved','bag','search','gallery'].includes(page) ? page : '';
+  const back = ['saved','bag','search','gallery','finder'].includes(page) ? page : '';
   showPanel(cake.name, `<div class="detail">${photo(cake)}${saveButton(cake)}</div><p>${cake.description}</p>
     <form id="options">
       <div class="between"><span class="label">Cake weight</span><span class="muted" id="serves"></span></div>
@@ -169,10 +233,11 @@ function configure(id, editing) {
       <p class="error" role="alert"></p>
     </form>`, 'detail', back);
   const form = $('#options');
+  inscription(form.elements.message);
   const kg = () => Number(form.elements.kg.value);
   function update() {
     $('#cost').textContent = '· ' + money(qty * unitPrice(id, kg()));
-    $('#serves').textContent = 'Serves approx. ' + kg() * 8 + '–' + kg() * 12;
+    $('#serves').textContent = 'Approx. ' + qty * kg() * 8 + '–' + qty * kg() * 12 + ' slices total';
   }
   form.onchange = update;
   form.onclick = event => {
@@ -214,13 +279,33 @@ function showBag() {
   }).join('');
   showPanel('Your bag', bag.length ? rows + `
     <div class="between total">Sample subtotal <span id="subtotal">${money(total(bag))}</span></div>
-    <p class="muted">Pickup request · Await a confirmed quote.</p>
+    <p class="muted" id="bag-serves"></p>
     ${whatsapp(bagMessage())}
-    <button class="primary dark full" data-action="checkout">Checkout ${icon('right')}</button>
+    ${planning ? '<p class="muted">Save your plan to share with the bakery. Online ordering is not available yet.</p>' : '<button class="primary dark full" data-action="checkout">Checkout '+icon('right')+'</button>'}
+    <button class="${planning?'primary dark full':'center inline'}" data-action="copyBag">Copy cake plan</button>
+    <div class="copy-status" role="status"></div>
     <a class="center inline" href="#cakes" data-filter="All cakes">Continue shopping</a>` :
     empty('bag','Your bag is empty','Choose a cake to get started.'), 'bag');
+  if (bag.length) bagServings();
 }
-async function post(path, body) { throw Error('Preview only');
+function bagServings() {
+  const kg = bag.reduce((sum,item)=>sum+item.qty*item.kg,0);
+  $('#bag-serves').textContent = kg+' kg total · Approx. '+kg*8+'–'+kg*12+' slices';
+  $('.copy-status').replaceChildren();
+}
+async function copyPlan(text) {
+  const status = $('.copy-status');
+  try {
+    await navigator.clipboard.writeText(text);
+    status.textContent = 'Plan copied. Paste it into a message to share.';
+  } catch {
+    status.innerHTML = '<label>Copy your plan below<textarea rows="6" readonly></textarea></label>';
+    const field = status.querySelector('textarea');
+    field.value = text;
+    field.select();
+  }
+}
+async function post(path, body) {
   const response = await fetch('/api/' + path, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Please try again.');
@@ -264,10 +349,6 @@ function checkout() {
   submitRequest(form,false);
 }
 function submitRequest(form, custom) {
- form.querySelector('button[type=submit]').disabled=true;
- form.querySelector('button[type=submit]').textContent='Preview only · Sending disabled';
- form.onsubmit=e=>e.preventDefault();
- return;
   form.onsubmit = async event => {
     event.preventDefault();
     if (sending) return;
@@ -311,6 +392,8 @@ function menu() {
     <button class="menu-link" data-action="gallery">Gallery</button>
     <button class="menu-link" data-action="orders">My orders</button>
     <a class="menu-link" href="#help">Ordering guide</a>`, 'menu');
+  if (planning) panel.querySelector('[data-action=orders]').remove();
+  panel.querySelector('.menu-link').insertAdjacentHTML('afterend','<button class="menu-link" data-action="finder">Find my cake</button>');
 }
 const dropButton = $('[data-action=occasions]');
 function dropdown(open) {
@@ -318,6 +401,7 @@ function dropdown(open) {
   dropButton.setAttribute('aria-expanded', open);
 }
 const actions = {
+  finder, copyBag:()=>copyPlan(['Mataji Cakes · My cake plan',...bag.map(i=>i.qty+' × '+findCake(i.id).name+' · '+weight(i.kg)+(i.message?' · “'+i.message+'”':'')),$('#bag-serves').textContent,'Sample subtotal '+money(total(bag))+' · Please confirm price and availability.'].join('\n')),
   menu, enquire, gallery:()=>gallery(page === 'detail' ? shot : 0), previousShot:()=>gallery(shot-1), nextShot:()=>gallery(shot+1), search:showSearch, saved:showSaved, bag:showBag, orders:showOrders, checkout,
   occasions:() => dropdown($('#occasions').hidden),
   prev:() => showFeature(current - 1), next:() => showFeature(current + 1),
@@ -335,6 +419,7 @@ document.addEventListener('click', event => {
     dropdown(false);
   }
   if (data.action) actions[data.action]();
+  if (data.pick) configure(data.pick,undefined,{kg:Number(data.weight),qty:Number(data.count),message:''});
   if (data.filter) { showCakes(data.filter); refreshLayout(); }
   if (data.open) preview(target);
   if (data.edit !== undefined) configure(bag[data.edit].id, Number(data.edit));
@@ -355,6 +440,7 @@ document.addEventListener('click', event => {
     changeQuantity(target,item.qty);
     target.closest('.line').querySelector('.line-cost').textContent = money(item.qty*unitPrice(item.id,item.kg));
     $('#subtotal').textContent = money(total(bag));
+    bagServings();
     store('bag',bag);
     updateTools();
     const link = panel.querySelector('a[href^="https://wa.me/"]');
@@ -409,6 +495,7 @@ function whatsapp(message) {
 }
 
 function enquire() {
+  const fromFinder = page === 'finder';
   const fields = Object.entries(customOptions).map(([key,list]) =>
     `<label for="${key}">${key[0].toUpperCase()+key.slice(1)}</label>
      <select id="${key}" name="${key}">${list.map(value=>'<option>'+value+'</option>').join('')}</select>`).join('');
@@ -428,7 +515,28 @@ function enquire() {
       <button class="primary dark full" type="submit">Request a quote ${icon('right')}</button>
       <p class="error" role="alert"></p>
     </form>`, 'enquiry');
-  submitRequest($('#enquiry'),true);
+  const form = $('#enquiry');
+  if (fromFinder) {
+    if (preference.occasion !== 'Any occasion') form.elements.occasion.value = preference.occasion;
+    form.elements.notes.value = preference.guests+' guests, '+(preference.portions===8?'generous':'small')+' slices.';
+    form.elements.size.value = 'Help me choose';
+  }
+  inscription(form.elements.message);
+  if (!planning) return submitRequest(form,true);
+  form.previousElementSibling.textContent = 'Design your cake, then copy the details to share. This does not place an order.';
+  for (const key of ['name','phone']) {
+    form.querySelector('label[for="'+key+'"]').remove();
+    form.elements[key].remove();
+  }
+  form.elements.date.required = false;
+  form.querySelector('[type=submit]').textContent = 'Copy custom cake plan';
+  form.querySelector('.error').className = 'copy-status';
+  form.oninput = ()=>form.querySelector('.copy-status').replaceChildren();
+  form.onsubmit = event=>{
+    event.preventDefault();
+    const lines = [...new FormData(form)].filter(([,value])=>value.trim()).map(([key,value])=>key[0].toUpperCase()+key.slice(1)+' · '+value);
+    copyPlan(['Mataji Cakes · Custom cake plan',...lines,'Please confirm price and availability.'].join('\n'));
+  };
 }
 
 const shots = [...cakes, {name:'Cocoa & dark chocolate',image:'cocoa.webp'},
@@ -492,6 +600,18 @@ $('#location').innerHTML = [
 ].filter(Boolean).join('<br>');
 $('.explore').dataset.cursor = 'Explore';
 $$('details').forEach(item=>item.addEventListener('toggle',refreshLayout));
+if (planning) {
+  $$('[data-action=orders]').forEach(el=>el.remove());
+  $('.custom-copy p').textContent = 'Choose the flavour, design and message. Copy your plan to share with the bakery.';
+  $('#location').textContent = 'Contact details and pickup location coming soon.';
+  $('#contact button').textContent = 'Plan a custom cake';
+  $$('#help details').forEach(item=>{
+    const title = item.querySelector('summary').textContent;
+    if (title.includes('order a cake')) item.querySelector('p').textContent = 'Choose a cake, add it to your bag and copy your plan. Online orders and payments are not available yet.';
+    if (title.includes('delivery')) item.querySelector('p').textContent = 'Delivery areas and fees have not been confirmed. Include delivery questions in your custom cake plan.';
+    if (title.includes('notice') || title.includes('check my request')) item.remove();
+  });
+}
 showFeature(0);
 showCakes(filter);
 updateTools();
