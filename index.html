@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#150c09">
+  <title>Mataji Cakes — Celebration Cakes &amp; Truffles</title>
+  <meta name="description" content="Discover chocolate truffle, red velvet and strawberry vanilla cakes. Personalise a cake and request bakery pickup at Mataji Cakes.">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="mark.svg#icon">
+  <link rel="preload" as="image" href="media/truffle.webp" fetchpriority="high">
+  <link rel="preload" href="fonts/sans.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/serif.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/italic.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="experience.css">
+  <script defer src="vendor/gsap.min.js"></script>
+  <script defer src="vendor/ScrollTrigger.min.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body class="store">
+  <canvas id="atelier" aria-hidden="true"></canvas>
+  <div class="pointer" aria-hidden="true"><span></span></div>
+  <div class="pointer-dot" aria-hidden="true"></div>
+  <a class="skip" href="#cakes">Skip to cakes</a>
+  <header>
+    <div class="wrap bar">
+      <button class="icon mobile" data-action="menu" aria-label="Open navigation" data-icon="menu"></button>
+      <a class="logo" href="#home" aria-label="Mataji Cakes home">
+        <img src="mark.svg" width="45" height="50" alt="">
+        <span>Mataji<small>Cakes</small></span>
+      </a>
+      <nav aria-label="Main">
+        <a href="#home" aria-current="page">Home</a>
+        <a href="#story">Our Craft</a>
+        <a href="#cakes" data-filter="All cakes">Our Cakes</a>
+        <div class="drop">
+          <button data-action="occasions" aria-expanded="false" aria-controls="occasions">Occasions <span data-icon="chevron"></span></button>
+          <div id="occasions" hidden></div>
+        </div>
+        <a href="#custom">Custom Cakes</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="tools">
+        <button class="icon" data-action="search" aria-label="Search cakes" data-icon="search"></button>
+        <button class="icon" data-action="saved" aria-label="Saved cakes" data-icon="heart"></button>
+        <button class="icon bag" data-action="bag" aria-label="Shopping bag"><span data-icon="bag"></span><small id="count">0</small></button>
+      </div>
+    </div>
+    <div class="progress" aria-hidden="true"></div>
+  </header>
+  <main>
+    <div id="home" class="journey">
+    <div class="theatre">
+    <section class="hero" aria-label="Featured cakes" aria-roledescription="carousel">
+      <div class="art" aria-hidden="true">
+        <div class="scene truffle active"><img src="media/truffle.webp" width="1672" height="941" fetchpriority="high" alt=""></div>
+        <div class="scene velvet"><img src="media/pair.webp" fetchpriority="low" alt=""></div>
+        <div class="scene strawberry"><img src="media/pair.webp" fetchpriority="low" alt=""></div>
+      </div>
+      <button class="cake-touch" data-open="truffle" data-cursor="View" aria-label="View Chocolate Truffle"></button>
+      <div class="wrap stage">
+        <div class="copy">
+          <div class="eyebrow"><i></i>Signature Collection</div>
+          <div id="feature" aria-live="polite" aria-atomic="true"></div>
+        </div>
+        <div class="hero-foot">
+          <div class="slider">
+            <button class="circle" data-action="prev" data-icon="left" aria-label="Previous cake"></button>
+            <button class="circle" data-action="next" data-icon="right" aria-label="Next cake"></button>
+            <span id="slide">01</span><span class="track"><i></i></span><span>03</span>
+          </div>
+          <a class="explore" href="#story" aria-label="Scroll to explore our craft">Scroll to explore <span data-icon="down"></span></a>
+        </div>
+      </div>
+    </section>
+    <section class="chapter ingredients" id="story">
+      <div class="plate"><img src="media/cocoa.webp" alt="Cocoa and broken chocolate next to a dish of flour" loading="lazy"></div>
+      <div class="wrap narration">
+        <div class="eyebrow"><i></i>Ingredients</div>
+        <h2>It starts with <em>cocoa.</em></h2>
+        <p>Fine cocoa gives the sponge its depth. Dark chocolate brings a little bitterness to balance the cream.</p>
+      </div>
+    </section>
+    <section class="chapter craft" id="craft">
+      <div class="plate">
+        <img class="sponge" loading="lazy" src="media/sponge.webp" alt="A cut face of sponge and cream">
+        <video class="piping" muted playsinline preload="none" aria-hidden="true"></video>
+        <img class="pour" loading="lazy" src="media/pour.webp" alt="Ganache pouring onto the cake">
+      </div>
+      <div class="wrap narration">
+        <div class="eyebrow"><i></i>Our craft</div>
+        <h2>Layer by <em>layer.</em></h2>
+        <p>Soft cream between slices of chocolate sponge. A ribbon of ganache catches the light as it settles over the edge.</p>
+        <a class="text-link" href="#cakes" data-filter="All cakes">Explore the collection <span data-icon="right"></span></a>
+      </div>
+    </section>
+    </div>
+    </div>
+    <section id="cakes" class="shop wrap">
+      <div class="eyebrow"><i></i>Signature collection</div>
+      <div class="shop-head">
+        <h2>Our <em>Cakes</em></h2>
+        <div id="filters" role="group" aria-label="Filter by occasion"></div>
+      </div>
+      <p class="quote-note">Sample prices in INR. The bakery confirms your quote and availability.</p>
+      <div class="cards" aria-live="polite"></div>
+      <button class="text-link" data-action="gallery">View the gallery <span data-icon="right"></span></button>
+    </section>
+    <section id="custom" class="custom wrap">
+      <div class="portrait"><img loading="lazy" src="media/rose.webp" alt="Ivory wedding cake with blush roses"></div>
+      <div class="custom-copy">
+        <div class="eyebrow"><i></i>Custom celebrations</div>
+        <h2>Make it <em>yours.</em></h2>
+        <p>Choose the flavour, describe your design and tell us whose day it is. Request a quote for your celebration.</p>
+        <button class="primary" data-action="enquire">Design your cake <span data-icon="right"></span></button>
+      </div>
+    </section>
+    <section id="help" class="faq wrap">
+      <h2>Ordering <em>guide</em></h2>
+      <div>
+        <details><summary>How do I order a cake?</summary><p>Choose a cake, weight and message. At checkout, request a date. Prices and dates are provisional until confirmed with the bakery. No online payment is taken.</p></details>
+        <details><summary>Do you offer delivery?</summary><p>Delivery areas, fees and times are awaiting confirmation. The checkout accepts pickup requests. You can ask about delivery in a <button class="inline" data-action="enquire">custom enquiry</button>.</p></details>
+        <details><summary>How much notice do you need?</summary><p>The request calendar starts one day ahead for signature cakes and seven days ahead for Ivory Rose. Ask the bakery to confirm availability before making plans.</p></details>
+        <details><summary>How do I check my request?</summary><p>Open <button class="inline" data-action="orders">My orders</button> in the same browser you used at checkout. Save your order number for reference.</p></details>
+      </div>
+    </section>
+    <section class="finale" id="contact">
+      <img class="final-image" src="media/reveal.webp" loading="lazy" alt="">
+      <div class="wrap">
+        <div class="eyebrow"><i></i>Contact &amp; location</div>
+        <h2>Mataji <em>Cakes</em></h2>
+        <p id="location"></p>
+        <div class="action">
+          <a href="#cakes" class="primary" data-filter="All cakes">Shop cakes <span data-icon="right"></span></a>
+          <button class="text-link" data-action="enquire">Enquire</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap"><a class="logo" href="#home"><img src="mark.svg" width="45" height="50" alt=""><span>Mataji<small>Cakes</small></span></a>
+    <a href="#cakes" data-filter="All cakes">Our Cakes</a><button data-action="orders">My orders</button><a href="#help">Ordering guide</a><a href="#home" class="up">Back to top ↑</a>
+  </div></footer>
+  <dialog data-lenis-prevent aria-labelledby="panel-heading"><div id="panel"></div></dialog>
+  <noscript>Please enable JavaScript to browse and order cakes.</noscript>
+</body>
+</html>

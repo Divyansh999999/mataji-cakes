@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 58" fill="none" stroke="#edc089" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+ <style>#icon{display:none}#icon:target{display:block}#icon:target+path{stroke-width:3.1}</style>
+ <rect id="icon" width="52" height="58" rx="10" fill="#160e0b" stroke="none"/>
+ <path d="M4 48h44M9 44h34V32c0-6-34-6-34 0zM9 34q4 7 8 1 4.5-6 9 0t9 0q4-6 8-1M15 28v-8c0-4 22-4 22 0v8M15 22q3 5 6 1t5 0q3 4 6 0t5 0M26 17c-6-3-4-6 1-13-1 6 8 8-1 13zM21 49q0 4-5 5h20q-5-1-5-5M5 21h6m-3-3v6m33-10h6m-3-3v6"/>
+</svg>
